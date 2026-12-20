@@ -44,6 +44,17 @@ export const STYLES = [
     fill: [{ v: 'tek', s: 'XxXx' }, { v: 'dum', s: '...X' }],
   },
   {
+    id: 'mine', name: 'إيقاعي', group: 'عراقي', desc: 'من الفيديو اللي دزيته',
+    // مأخوذ من تحليل فيديو حفلة: دم ثقيل على 1 و3، دم-دم على 2 و4، وتك قبلها بربع ضربة
+    layers: [
+      { v: 'dammam', s: 'X...xo..X...xo..' },
+      { v: 'tek', s: '...xX..o...xX..o' },
+      { v: 'riq', s: 'x.o.x.o.x.o.x.o.', extra: true },
+      { v: 'clap', s: '....x.......x...', extra: true },
+    ],
+    fill: [{ v: 'tek', s: 'XxXX' }, { v: 'dammam', s: 'X..X' }],
+  },
+  {
     id: 'pop', name: 'بوب', group: 'غربي', desc: 'كك وسنير وهاي هات',
     layers: [
       { v: 'kick', s: 'X.......X.x.....' },
