@@ -1,4 +1,5 @@
 import UIKit
+import AVFoundation
 import Capacitor
 
 // تشغيل بـ UIKit مباشرة (بدل SwiftUI): الشاشة مال Capacitor تصير هي الأساسية بالنافذة،
@@ -6,6 +7,11 @@ import Capacitor
 @main
 class PetraAppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // تطبيق طبّال: الصوت يطلع حتى لو زر الصامت مفعّل
+        if Bundle.main.bundleIdentifier?.hasSuffix(".tabbal") == true {
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
+            try? AVAudioSession.sharedInstance().setActive(true)
+        }
         return true
     }
 

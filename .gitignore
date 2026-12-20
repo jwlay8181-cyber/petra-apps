@@ -8,3 +8,4 @@ test-screenshots/
 tests/kotlin/out/
 *.petra
 *.petradocs
+apps/*/android/

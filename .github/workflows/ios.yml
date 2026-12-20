@@ -14,6 +14,7 @@ jobs:
         with: { node-version: 24 }
       - run: cd web/daily && npm ci && npm test
       - run: cd web/docs && npm ci && npm test
+      - run: cd web/tabbal && npm ci && npm test
 
   ios:
     needs: web-tests
@@ -22,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [daily, docs]
+        app: [daily, docs, tabbal]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,9 +45,28 @@ jobs:
           path: out/
           if-no-files-found: warn
 
+  android:
+    # نسخة أندرويد (APK) لتطبيق طبّال
+    needs: web-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: pip install pillow
+      - run: ci/build-android.sh tabbal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tabbal-android
+          path: out/*.apk
+
   release:
-    # ملفي الـ .ipa بصفحة Releases حتى ينزلن بسهولة
-    needs: ios
+    # الملفات (.ipa للآيفون و .apk للأندرويد) بصفحة Releases حتى تنزل بسهولة
+    needs: [ios, android]
+    if: always()
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -58,7 +78,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -R art
+          shopt -s nullglob
           TAG="build-${{ github.run_number }}"
-          gh release create "$TAG" art/*/*.ipa -R "${{ github.repository }}" \
-            --title "تطبيقات البتراء للآيفون — بناء ${{ github.run_number }}" \
-            --notes "دفتر البتراء ومستندات البتراء. نزّل ملف .ipa وانصبه ببرنامج Sideloadly وحساب آبل مالتك. التطبيقين انفحصن على آيفون افتراضي قبل النشر."
+          gh release create "$TAG" art/*/*.ipa art/*/*.apk -R "${{ github.repository }}" \
+            --title "التطبيقات — بناء ${{ github.run_number }}" \
+            --notes "دفتر البتراء ومستندات البتراء وطبّال. للآيفون: ملف .ipa ينصب ببرنامج Sideloadly. للأندرويد: ملف .apk ينصب مباشرة. التطبيقات انفحصت على آيفون افتراضي قبل النشر."

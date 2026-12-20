@@ -1,0 +1,50 @@
+// رحلة كاملة بكروم بحجم آيفون: اختيار أغنية MP3 ← تحليل ← تشغيل ويا الطبل ← تغيير الإيقاع ← حفظ
+import puppeteer from 'puppeteer-core';
+import { mkdirSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { serve } from './serve.mjs';
+const SONG = process.env.SONG || '/tmp/song104.mp3', BPM = +(process.env.BPM || 104);
+const SHOTS = 'test-screenshots', DL = '/tmp/tabbal-dl';
+rmSync(DL, { recursive: true, force: true }); mkdirSync(DL, { recursive: true }); mkdirSync(SHOTS, { recursive: true });
+const server = await serve('dist', 4801);
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const page = await browser.newPage();
+await page.emulate({ viewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
+const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('response', (r) => r.status() >= 400 && errors.push('HTTP ' + r.status() + ' ' + r.url())); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+const cdp = await page.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DL });
+let n = 0; const res = [];
+const ok = (name, c, x = '') => { res.push(!!c); console.log(`${c ? 'PASS' : 'FAIL'}  ${name}${x ? '  — ' + x : ''}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const shot = async (name, full = true) => { await sleep(400); await page.screenshot({ path: `${SHOTS}/${String(++n).padStart(2, '0')}_${name}.png`, fullPage: full }); };
+const text = () => page.evaluate(() => document.body.innerText);
+const click = async (t) => { const d = await page.evaluate((t) => { const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim().includes(t) || x.getAttribute('aria-label') === t); b?.click(); return !!b; }, t); if (!d) throw new Error('no ' + t); await sleep(250); };
+
+await page.goto('http://127.0.0.1:4801/', { waitUntil: 'networkidle0' });
+ok('الشاشة الأولى', (await text()).includes('اختار أغنية')); await shot('home');
+const t0 = Date.now();
+await (await page.$('input[type=file]')).uploadFile(SONG);
+await page.waitForFunction(() => document.querySelector('.player'), { timeout: 60000 });
+ok('تحليل الأغنية', true, `${Date.now() - t0} ms`);
+const bpm = +(await page.$eval('.bpm b', (e) => e.innerText));
+ok('السرعة صح', Math.abs(bpm - BPM) <= 2 || Math.abs(bpm - BPM * 2) <= 3, `${bpm} vs ${BPM}`);
+await click('تشغيل'); await sleep(3000);
+const st = await page.evaluate(() => ({ playing: !!document.querySelector('[aria-label="إيقاف"]'), dots: document.querySelectorAll('.dots i.on').length, t: document.querySelector('.times span').innerText }));
+ok('يشتغل والنقاط تتحرك', st.playing && st.t !== '0:00', JSON.stringify(st));
+await shot('playing', false);
+for (const s of ['هيوة', 'ردح', 'مقسوم', 'بوب', 'ريمكس', 'جوبي']) { await click(s); await sleep(500); }
+ok('تبديل الإيقاعات أثناء التشغيل', !errors.length, errors.join(' | '));
+await click('خفيف'); await sleep(300); await click('كامل');
+await click('ضبط الإيقاع'); await click('ضعف'); await sleep(200);
+const b2 = +(await page.$eval('.bpm b', (e) => e.innerText));
+ok('ضعف السرعة', Math.abs(b2 - bpm * 2) <= 2, `${b2}`);
+await click('عادي'); await click('حرّك ضربة'); await click('أخّر'); await click('أخّر');
+ok('التوقيت +20', (await text()).includes('+20 ms'));
+await shot('advanced');
+await click('إيقاف');
+await click('احفظ الأغنية ويا الإيقاع');
+let f = null; for (let i = 0; i < 60 && !f; i++) { await sleep(500); f = readdirSync(DL).find((x) => !x.endsWith('.crdownload')); }
+const size = f ? statSync(`${DL}/${f}`).size : 0;
+ok('الملف انحفظ', size > 5e6, `${f} ${(size / 1e6).toFixed(1)} MB ${readdirSync(DL).join(',')} ${(await text()).slice(-200)}`);
+ok('ماكو أخطاء', !errors.length, errors.join(' | '));
+await browser.close(); server.close();
+console.log(`${res.filter(Boolean).length}/${res.length} PASS`);
+process.exit(res.every(Boolean) ? 0 : 1);

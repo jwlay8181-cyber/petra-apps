@@ -1,0 +1,22 @@
+{
+  "appId": "com.ammar.tabbal",
+  "appName": "طبّال",
+  "webDir": "www",
+  "backgroundColor": "#120E0A",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#120E0A",
+    "preferredContentMode": "mobile",
+    "limitsNavigationsToAppBoundDomains": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "android": {
+    "backgroundColor": "#120E0A",
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "hostname": "localhost",
+    "iosScheme": "capacitor",
+    "androidScheme": "https"
+  }
+}
