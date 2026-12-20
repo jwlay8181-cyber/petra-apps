@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#071423">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="دفتر البتراء">
+<meta name="format-detection" content="telephone=no">
+<title>دفتر البتراء</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<script>
+(function(){
+  var errs=[];
+  window.__bootErrors=errs;
+  addEventListener('error',function(e){errs.push((e.message||'error')+' @'+(e.filename||(e.target&&e.target.src)||'')+':'+(e.lineno||''));},true);
+  addEventListener('unhandledrejection',function(e){var r=e.reason;errs.push('promise: '+(r&&(r.stack||r.message)||r));});
+  setTimeout(function(){
+    var app=document.getElementById('app');
+    var ok=String(window.__boot||'').indexOf('ready')===0 && app && app.innerText.replace(/\s/g,'').length>0;
+    if(ok||document.getElementById('boot-fatal'))return;
+    var b=document.createElement('div');b.id='boot-fatal';
+    b.style.cssText='position:fixed;inset:0;z-index:99999;background:#071423;color:#EAF2FA;padding:70px 20px;font:15px/1.7 -apple-system,system-ui;direction:rtl;overflow:auto';
+    b.innerHTML='<h2 style="margin:0 0 6px">التطبيق ما گدر يبدي</h2><div style="color:#9FB3C8">صوّر هاي الشاشة ودزها.</div><pre style="white-space:pre-wrap;direction:ltr;text-align:left;background:#0E2640;padding:12px;border-radius:12px;font-size:12px"></pre><button style="margin-top:12px;padding:12px 18px;border-radius:12px;border:0;background:#10B981;color:#fff;font-size:16px">إعادة المحاولة</button>';
+    b.querySelector('pre').textContent='boot: '+window.__boot+'\nphase/app text: '+(app?app.innerText.length:'no #app')+'\ncapacitor: '+(typeof Capacitor)+' native='+(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())+'\nurl: '+location.href+'\nerrors:\n'+(errs.join('\n')||'(none)')+'\n'+navigator.userAgent;
+    b.querySelector('button').onclick=function(){location.reload();};
+    document.body.appendChild(b);
+  },9000);
+})();
+</script>
+
+<script>try{var t=JSON.parse(localStorage.getItem('petra_daily_prefs')||'{}').theme||'dark';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="app.js" onerror="window.__bootErrors&&window.__bootErrors.push('app.js failed to load')"></script>
+</body>
+</html>

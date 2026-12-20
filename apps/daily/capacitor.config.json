@@ -1,0 +1,17 @@
+{
+  "appId": "com.adwaapetra.daily",
+  "appName": "دفتر البتراء",
+  "webDir": "www",
+  "backgroundColor": "#071423",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#071423",
+    "preferredContentMode": "mobile",
+    "limitsNavigationsToAppBoundDomains": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "hostname": "localhost",
+    "iosScheme": "capacitor"
+  }
+}

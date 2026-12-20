@@ -1,0 +1,64 @@
+name: iOS apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  web-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: cd web/daily && npm ci && npm test
+      - run: cd web/docs && npm ci && npm test
+
+  ios:
+    needs: web-tests
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [daily, docs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Xcode
+        run: xcodebuild -version && xcrun simctl list runtimes
+      - name: Self-test on iPhone simulator
+        run: ci/prepare-ios.sh ${{ matrix.app }} selftest && ci/simulator-selftest.sh ${{ matrix.app }}
+      - name: Build .ipa for iPhone
+        if: always()
+        run: ci/prepare-ios.sh ${{ matrix.app }} release && ci/build-ipa.sh ${{ matrix.app }}
+      - name: Release build starts on simulator
+        if: always()
+        run: ci/simulator-release-run.sh ${{ matrix.app }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.app }}
+          path: out/
+          if-no-files-found: warn
+
+  release:
+    # ملفي الـ .ipa بصفحة Releases حتى ينزلن بسهولة
+    needs: ios
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: art }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -R art
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" art/*/*.ipa -R "${{ github.repository }}" \
+            --title "تطبيقات البتراء للآيفون — بناء ${{ github.run_number }}" \
+            --notes "دفتر البتراء ومستندات البتراء. نزّل ملف .ipa وانصبه ببرنامج Sideloadly وحساب آبل مالتك. التطبيقين انفحصن على آيفون افتراضي قبل النشر."

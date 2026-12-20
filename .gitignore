@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+out/
+apps/*/www/
+apps/*/ios/
+test-screenshots/
+tests/kotlin/out/
+*.petra
+*.petradocs

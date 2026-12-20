@@ -1,0 +1,10 @@
+{
+  "name": "petra-vision",
+  "version": "1.0.0",
+  "description": "قراءة النص بالآيفون نفسه (Apple Vision) بدون نت — لتطبيق مستندات البتراء",
+  "main": "index.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "files": ["index.js", "Package.swift", "ios/Sources"],
+  "capacitor": { "ios": { "src": "ios" } }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "petra-daily-ios",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor-community/keep-awake": "9.0.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/share": "9.0.2",
+    "petra-secure": "file:../../plugins/petra-secure"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}
